@@ -53,3 +53,9 @@ Railway Free we MySQL sazlamalaryny barlamak. Öňki paroly çalyşmak we maglum
 
 ## Häzirki netije
 H2 synagynda sekiz sahypa dört dilde barlandy. MySQL üçin MYSQLUSER we MYSQLPASSWORD gerek. robots.txt we sitemap.xml taýýar. Makala çap etmek we gözlemek synagdan geçirildi. Global public link entek döredilmedi. Google-da görünmek hem entek tassyklanmady; indekslenmek kepillendirilmeýär.
+
+## MySQL 8.4.13 synagy
+- [x] Aýratyn boş bazada JAR işe girizildi we tablisalar döredildi.
+- [x] HTTP arkaly hasap açmak, giriş, profil, makala çap etmek, gözleg, öz makalalaryňy görmek we çykyş barlandy.
+- [x] Synag maglumatlary mysqldump bilen göçürilip, başga boş baza dikeldildi. Makala teksti we eýesi deňeşdirildi.
+- [ ] Öňden bar bolan ýerli bazanyň nusgasyny almak we dikeltmegi barlamak.
