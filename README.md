@@ -14,3 +14,7 @@ Create a free PostgreSQL service on Aiven. Use the Docker web service in render.
 ## Backups
 
 Rotate any previously exposed credentials. Configure a local MySQL login path with `mysql_config_editor set --login-path=community --host=localhost --user=root --password`. Run `./backup.ps1` in PowerShell. Keep dumps private and encrypted. Restore into a separate empty database and compare counts and article ownership before migration. Verify PostgreSQL backup retention separately on Aiven.
+
+## Small Docker instances
+
+The container exposes port 8080 and uses JVM settings tested locally with a 100 MiB Java heap. For a host without secret files, set PG_CA_BASE64 to the base64 encoding of the full Aiven CA PEM, set PUBLIC_URL to the HTTPS origin and use the same render profile and PG variables above. Do not put database credentials in the upload. Back4App file uploads require manual redeployment. Its free URL has a 60-minute lifetime according to the dashboard.

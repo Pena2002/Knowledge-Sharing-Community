@@ -7,6 +7,8 @@ RUN mvn -B package
 FROM eclipse-temurin:17-jre
 WORKDIR /app
 COPY --from=build /app/target/knowledge-community-1.0.0.jar app.jar
+COPY docker-start.sh .
 USER 10001
 ENV SECURE_COOKIE=true
-ENTRYPOINT ["java","-XX:MaxRAMPercentage=60","-jar","app.jar"]
+EXPOSE 8080
+ENTRYPOINT ["sh","docker-start.sh"]
