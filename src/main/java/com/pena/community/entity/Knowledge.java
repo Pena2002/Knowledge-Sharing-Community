@@ -15,7 +15,7 @@ public class Knowledge {
     private String title;
 
    
-    @Column(nullable = false, columnDefinition = "MEDIUMTEXT")
+    @Column(nullable = false, length = 20000)
     private String content;
     private String category;
 

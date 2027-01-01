@@ -30,8 +30,8 @@ Dünýäniň dürli ýurtlaryndaky adamlaryň registrasiýa edip, bilimlerini ma
 - [ ] Öň görkezilen MySQL parolyny täzelemek.
 - [x] `.gitignore` faýlyny barlamak we gizlin maglumatlary GitHub-a ýüklemezlik.
 - [x] IntelliJ IDEA-daky bar bolan taslamany GitHub repository-sine ýüklemek.
-- [ ] Railway-da GitHub repository-sini birikdirmek we Spring Boot programmasyny deploy etmek.
-- [ ] Railway-da MySQL hyzmatyny döretmek we programma bilen birikdirmek.
+- [ ] Render Free-de GitHub repository-sini birikdirmek we Spring Boot programmasyny deploy etmek.
+- [ ] Aiven Free-de PostgreSQL hyzmatyny döretmek we programma bilen birikdirmek.
 - [ ] Maglumatlar bazasynyň gurluşyny ygtybarly döretmek we zerur maglumatlary geçirmek.
 - [x] Serwer portuny Railway sazlamasyna laýyk getirmek.
 - [ ] Public Domain döretmek we HTTPS arkaly saýty açmak.
@@ -39,15 +39,16 @@ Dünýäniň dürli ýurtlaryndaky adamlaryň registrasiýa edip, bilimlerini ma
 - [x] Iňlis, hytaý, türkmen we rus dilleriniň goldawyny tamamlamak we barlamak.
 - [ ] Howpsuzlygy, ulanyjy rugsatlaryny, makalalaryň eýeçilik barlagyny we maglumatlaryň ätiýaçlyk nusgasyny sazlamak.
 - [x] Railway Free nyrhy barlandy. Diňe mugt hyzmat ulanylmaly. Resurs çägi we boş wagty durmak mümkinçiligi bar. https://docs.railway.com/pricing
-- [ ] Hasapdaky mugt çägiň Spring Boot we MySQL üçin ýeterlikdigini barlamak.
+- [ ] Hasapdaky mugt çägiň Spring Boot we PostgreSQL üçin ýeterlikdigini barlamak.
 - [ ] Google Search Console arkaly saýty tassyklamak, sitemap.xml we robots.txt sazlamak, indekslenmegini soramak.
 
 ## Häzirki ädim
-Railway Free we MySQL sazlamalaryny barlamak. Öňki paroly çalyşmak we maglumatlary göçürmezden öň ätiýaçlyk nusgasyny almak.
+Render Free we Aiven PostgreSQL birikmesini sazlamak. Öňki paroly çalyşmak we maglumatlary göçürmezden öň ätiýaçlyk nusgasyny almak.
 
 ## Peýdaly linkler
 - GitHub: https://github.com
-- Railway: https://railway.com
+- Render: https://dashboard.render.com/
+- Aiven: https://console.aiven.io/
 - Google Search Console: https://search.google.com/search-console
 - Local saýt: http://localhost:8080
 
@@ -59,3 +60,8 @@ H2 synagynda sekiz sahypa dört dilde barlandy. MySQL üçin MYSQLUSER we MYSQLP
 - [x] HTTP arkaly hasap açmak, giriş, profil, makala çap etmek, gözleg, öz makalalaryňy görmek we çykyş barlandy.
 - [x] Synag maglumatlary mysqldump bilen göçürilip, başga boş baza dikeldildi. Makala teksti we eýesi deňeşdirildi.
 - [ ] Öňden bar bolan ýerli bazanyň nusgasyny almak we dikeltmegi barlamak.
+
+## Render Free we Aiven PostgreSQL
+- [x] Railway ýerine Render saýlandy. Ýerli MySQL goldawy saklandy.
+- [x] PostgreSQL 18 bilen ýerli HTTP synagynda hasap açmak, giriş, profil, makala çap etmek, gözleg, çykyş we sitemap barlandy.
+- [ ] Aiven TLS sertifikatyny Render-de ca.pem hökmünde sazlap, daşarky HTTPS birikmesini barlamak.
