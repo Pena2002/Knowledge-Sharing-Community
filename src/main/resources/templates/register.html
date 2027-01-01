@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{register}"></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/menu.css">
+</head>
+<body>
+<header th:replace="~{shared :: menu}"></header>
+<main class="auth-container">
+    <div class="auth-card">
+        <h2 th:text="#{register}"></h2>
+        <p class="error-message" th:if="${error != null}" th:text="${#messages.msg(error)}"></p>
+        <form th:action="@{/register}" method="post">
+            <input name="fullName" required maxlength="100" th:placeholder="#{name}">
+            <input type="email" name="email" required maxlength="254" th:placeholder="#{email}">
+            <input type="password" name="password" required th:placeholder="#{password}" minlength="8">
+            <button th:text="#{register}"></button>
+        </form>
+        <a href="/login" th:text="#{login}"></a>
+    </div>
+</main>
+</body>
+</html>

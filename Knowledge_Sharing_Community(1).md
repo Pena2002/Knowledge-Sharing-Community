@@ -1,0 +1,53 @@
+# Knowledge Sharing Community
+
+## Taslamanyň maksady
+Dünýäniň dürli ýurtlaryndaky adamlaryň registrasiýa edip, bilimlerini makala görnüşinde paýlaşyp we beýleki adamlaryň makalalaryny okap bilýän global web saýtyny döretmek.
+
+## Ulanylýan tehnologiýalar
+- Java 17, Spring Boot 3.5.8
+- IntelliJ IDEA, Maven
+- HTML, CSS, JavaScript, Thymeleaf
+- MySQL, Spring Data JPA, Spring Security
+
+## Edilen işler
+- [x] Spring Boot taslamasy döredildi.
+- [x] MySQL maglumatlar bazasy birikdirildi.
+- [x] `users` we `knowledge_articles` tablisalary döredildi.
+- [x] Registrasiýa we login işleýär.
+- [x] Dashboard sahypasy açylýar.
+- [x] Makala ýazmak we çap etmek synagdan geçirildi.
+- [x] Çap edilen makalalar Explore Knowledge sahypasynda görkezilýär.
+- [x] Makala gözlegi synagdan geçirildi: Education tapyldy, Physics üçin netije ýok.
+- [x] 404 we makala saklamakdaky 500 ýalňyşlyklarynyň degişli ýagdaýlary düzedildi.
+- [x] GitHub hasabyna girildi.
+
+## Edilmeli işler
+- [x] GitHub 2FA sazlamasyny tamamlamak we dikeldiş kodlaryny ygtybarly saklamak.
+- [x] My Articles, My Profile we Logout funksiýalaryny doly barlamak.
+- [x] Boş gözlegde ähli makalalaryň görkezilýändigini barlamak.
+- [x] `Knowledge.java` faýlyndaky content sütüniniň görnüşini MySQL-däki MEDIUMTEXT bilen sazlaşdyrmak.
+- [ ] Maglumatlar bazasynyň parolyny koddan aýryp, environment variables arkaly ulanmak; suratda görkezilen paroly global ýerleşdirişden öň täzelemek.
+- [x] `.gitignore` faýlyny barlamak we gizlin maglumatlary GitHub-a ýüklemezlik.
+- [ ] IntelliJ IDEA-daky bar bolan taslamany GitHub repository-sine ýüklemek.
+- [ ] Railway-da GitHub repository-sini birikdirmek we Spring Boot programmasyny deploy etmek.
+- [ ] Railway-da MySQL hyzmatyny döretmek we programma bilen birikdirmek.
+- [ ] Maglumatlar bazasynyň gurluşyny ygtybarly döretmek we zerur maglumatlary geçirmek.
+- [x] Serwer portuny Railway sazlamasyna laýyk getirmek.
+- [ ] Public Domain döretmek we HTTPS arkaly saýty açmak.
+- [ ] Başga telefondan, kompýuterden we internet torundan registrasiýa, login, makala çap etmek we gözleg funksiýalaryny barlamak.
+- [x] Iňlis, hytaý, türkmen we rus dilleriniň goldawyny tamamlamak we barlamak.
+- [ ] Howpsuzlygy, ulanyjy rugsatlaryny, makalalaryň eýeçilik barlagyny we maglumatlaryň ätiýaçlyk nusgasyny sazlamak.
+- [ ] Railway hyzmatynyň nyrhyny we dowamly işleýiş şertlerini barlamak.
+- [ ] Google Search Console arkaly saýty tassyklamak, sitemap.xml we robots.txt sazlamak, indekslenmegini soramak.
+
+## Häzirki ädim
+Railway Free we MySQL sazlamalaryny barlamak. Öňki paroly çalyşmak we maglumatlary göçürmezden öň ätiýaçlyk nusgasyny almak.
+
+## Peýdaly linkler
+- GitHub: https://github.com
+- Railway: https://railway.com
+- Google Search Console: https://search.google.com/search-console
+- Local saýt: http://localhost:8080
+
+## Häzirki netije
+H2 synagynda sekiz sahypa dört dilde barlandy. MySQL üçin MYSQLUSER we MYSQLPASSWORD gerek. robots.txt we sitemap.xml taýýar. Makala çap etmek we gözlemek synagdan geçirildi. Global public link entek döredilmedi. Google-da görünmek hem entek tassyklanmady; indekslenmek kepillendirilmeýär.

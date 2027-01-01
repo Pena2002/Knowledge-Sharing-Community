@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="menu" class="menu">
+    <a href="/" class="logo">Knowledge<span>Hub</span></a>
+    <a href="/" th:text="#{home}"></a>
+    <a href="/knowledge" th:text="#{explore}"></a>
+    <a href="/dashboard" th:if="${session.SPRING_SECURITY_CONTEXT != null}" th:text="#{dash}"></a>
+    <th:block th:if="${session.SPRING_SECURITY_CONTEXT == null}">
+        <a href="/login" th:text="#{login}"></a>
+        <a href="/register" th:text="#{register}"></a>
+    </th:block>
+    <form th:if="${session.SPRING_SECURITY_CONTEXT != null}" method="post" th:action="@{/logout}">
+        <button th:text="#{logout}"></button>
+    </form>
+    <div class="languages" >
+        <a th:each="code : ${ {'en','tk','ru','zh'} }" th:href="@{''(lang=${code},q=${query},category=${selectedCategory})}"
+           th:text="${code == 'zh' ? '中文' : #strings.toUpperCase(code)}"></a>
+    </div>
+</header>
+<form th:fragment="search" class="search-box" action="/knowledge" method="get">
+    <input name="q" th:value="${param.q}" th:placeholder="#{query}" th:aria-label="#{query}">
+    <button th:text="#{search}"></button>
+</form>
+</body>
+</html>

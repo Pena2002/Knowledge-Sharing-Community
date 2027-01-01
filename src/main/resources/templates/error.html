@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{problem}"></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/menu.css">
+</head>
+<body>
+<header th:replace="~{shared :: menu}"></header>
+<main class="hero"><h1 th:text="#{problem}"></h1></main>
+</body>
+</html>

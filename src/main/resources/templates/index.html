@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{home}"></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/menu.css">
+</head>
+<body>
+<header th:replace="~{shared :: menu}"></header>
+<main>
+    <section class="hero">
+        <h1 th:text="#{welcome}"></h1>
+        <p th:text="#{intro}"></p>
+        <form th:replace="~{shared :: search}"></form>
+    </section>
+    <section class="categories">
+        <h2><a href="/knowledge" th:text="#{explore}"></a></h2>
+        <div class="category-container">
+            <a class="category-card" th:each="cat : ${ {'Education','Technology','Science','World Knowledge'} }"
+               th:href="@{/knowledge(category=${cat})}" th:text="${#messages.msg(#strings.replace(cat,' ',''))}"></a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

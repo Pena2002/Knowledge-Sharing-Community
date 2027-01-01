@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{explore}"></title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #eef3fa;
+            font-family: Arial, sans-serif;
+            color: #172b4d;
+        }
+
+        header {
+            background: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: orange;
+        }
+
+        a {
+            color: #0866df;
+            text-decoration: none;
+            margin-right: 15px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .article {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px #dce4ef;
+        }
+
+        .category {
+            background: #e1edff;
+            color: #0866df;
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .author {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .content {
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 13px;
+            border: 1px solid #ccd6e4;
+            border-radius: 8px;
+        }
+
+        button {
+            background: #0866df;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+    <link rel="stylesheet" href="/css/menu.css">
+</head>
+<body>
+<header th:replace="~{shared :: menu}"></header>
+<main class="container">
+    <h1 th:text="${#messages.msg(pageTitle)}"></h1>
+    <form th:replace="~{shared :: search}"></form>
+    <p th:if="${#lists.isEmpty(articles)}" th:text="#{empty}"></p>
+    <article class="article" th:each="article : ${articles}">
+        <span class="category" th:if="${article.category}" th:text="${#messages.msgOrNull(#strings.replace(article.category,' ','')) ?: article.category}"></span>
+        <h2 th:text="${article.title}"></h2>
+        <p class="author" th:text="${article.author}"></p>
+        <p class="content" th:text="${article.content}"></p>
+    </article>
+</main>
+</body>
+</html>

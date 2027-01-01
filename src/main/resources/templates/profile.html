@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{profile}"></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/menu.css">
+</head>
+<body>
+<header th:replace="~{shared :: menu}"></header>
+<main class="auth-card standalone">
+    <section class="profile">
+        <h2 th:text="#{profile}"></h2>
+        <p><strong th:text="#{name}"></strong> <span th:text="${user.fullName}"></span></p>
+        <p><strong th:text="#{email}"></strong> <span th:text="${user.email}"></span></p>
+        <p><strong th:text="#{role}"></strong> <span th:text="#{member}"></span></p>
+    </section>
+</main>
+</body>
+</html>
