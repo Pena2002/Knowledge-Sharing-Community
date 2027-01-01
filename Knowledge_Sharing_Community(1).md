@@ -65,3 +65,10 @@ H2 synagynda sekiz sahypa dört dilde barlandy. MySQL üçin MYSQLUSER we MYSQLP
 - [x] Railway ýerine Render saýlandy. Ýerli MySQL goldawy saklandy.
 - [x] PostgreSQL 18 bilen ýerli HTTP synagynda hasap açmak, giriş, profil, makala çap etmek, gözleg, çykyş we sitemap barlandy.
 - [ ] Aiven TLS sertifikatyny Render-de ca.pem hökmünde sazlap, daşarky HTTPS birikmesini barlamak.
+
+## Ýerleşdirişiň ýagdaýy
+- [x] Aiven PostgreSQL 18 Free döredildi. Hyzmat işleýär, başlangyç ätiýaçlyk nusgasy bar.
+- [x] Programma üçin aýratyn ulanyjy we shema döredildi. USAGE we CREATE rugsatlary SQL arkaly tassyklandy.
+- [x] Render Free, Docker, main we TLS sertifikaty ýerleşdiriş formasynda sazlandy.
+- [ ] Render $0 meýilnamasynda hem kart bilen tassyklama sorady. Kart goşulmady. Web hyzmaty işe girizilmedi.
+- [ ] Tablisalary, köne maglumatlaryň geçirilmegini, HTTPS we Google Search Console barlaglaryny tamamlamak.
