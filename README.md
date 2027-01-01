@@ -1,20 +1,36 @@
-# Knowledge-Sharing-Community
-干货铺 | 知识分享社区
+# 干货铺｜知识分享社区
 
-## Run locally
+Web 课程期末项目 · 命题 5（E）
 
-Use Java 17 and Maven 3.9. Run `mvn test` against isolated H2, then `mvn package`.
-Create a UTF-8 MySQL database named `knowledge_sharing`. Set MYSQLUSER and MYSQLPASSWORD in the IDE environment. Use a dedicated account with CREATE, REFERENCES, SELECT and INSERT on this database. Run `java -jar target/knowledge-community-1.0.0.jar` and open http://localhost:8080.
-The schema initializer creates missing tables and Hibernate validates existing tables. Back up legacy databases before any changes.
+用户可以发布教程、搜索文章、评论、点赞、收藏、关注作者、发送私信和参与问答。管理员可以审核文章、处理举报、管理分类及备份数据。
 
-## Render Free and Aiven PostgreSQL
+## 本地运行
 
-Create a free PostgreSQL service on Aiven. Use the Docker web service in render.yaml with the Free instance type. Enter PGHOST, PGPORT, PGUSER and PGPASSWORD privately in Render. PGDATABASE defaults to defaultdb. Upload the Aiven CA certificate as a Render secret file named ca.pem before starting the service. The render profile verifies the host and certificate and uses RENDER_EXTERNAL_URL for public metadata. Check /robots.txt and /sitemap.xml after deployment. The database persists outside the web container. Existing MySQL records require a separate migration.
+需要 JDK 17 或更高版本，以及 Maven 3.6.3 或更高版本。首次构建需要联网下载依赖。在项目根目录运行以下命令。
 
-## Backups
+```shell
+mvn clean package
+java -jar target/knowledge-community-1.0.0.jar --spring.profiles.active=demo
+```
 
-Rotate any previously exposed credentials. Configure a local MySQL login path with `mysql_config_editor set --login-path=community --host=localhost --user=root --password`. Run `./backup.ps1` in PowerShell. Keep dumps private and encrypted. Restore into a separate empty database and compare counts and article ownership before migration. Verify PostgreSQL backup retention separately on Aiven.
+Windows 用户构建完成后也可以双击 Start.cmd。打开 [中文首页](http://127.0.0.1:8081/?lang=zh)。按 Ctrl+C 停止服务。演示服务仅监听本机地址，页面支持中文、土库曼语、英语和俄语。
 
-## Small Docker instances
+| 演示身份 | 邮箱 | 演示密码 |
+|---|---|---|
+| 学生 | student@demo.test | WebDemo2027! |
+| 管理员 | admin@demo.test | WebDemo2027! |
 
-The container exposes port 8080 and uses JVM settings tested locally with a 100 MiB Java heap. For a host without secret files, set PG_CA_BASE64 to the base64 encoding of the full Aiven CA PEM, set PUBLIC_URL to the HTTPS origin and use the same render profile and PG variables above. Do not put database credentials in the upload. Back4App file uploads require manual redeployment. Its free URL has a 60-minute lifetime according to the dashboard.
+以上账号仅供本地演示。请勿存储真实个人信息或对外开放演示服务。首次启动时，空演示库自动生成 12 个虚构账号、30 篇文章、两套测验以及问答示例。重新启动时保留操作记录。数据文件位于 data/exam-demo-zh.mv.db，备份位于 backups/demo，均不提交至 GitHub。
+
+## 课堂演示
+
+1. 搜索“网页”，打开文章，演示评论与收藏。
+2. 在两个独立浏览器会话中分别登录学生和管理员账号。学生提问，管理员回答，学生采纳回答。
+3. 完成 Web 基础测验。在个人中心查看成绩，正确率达到 70% 时下载 PDF 学习证书。
+4. 查看积分榜与分类图表。每篇已发布文章计 10 分，每个他人点赞计 2 分，回答每个不同问题计 5 分，每项测验首次通过计 20 分。
+
+## 技术实现
+
+前端使用 Thymeleaf、HTML、CSS 和 JavaScript。后端使用 Spring Boot、Spring Security、JDBC 和 JPA。H2 数据表定义在 src/main/resources/schema.sql 和 community.sql。运行 `mvn test` 执行自动化测试。
+
+[答辩讲稿](Exam/Guide-ZH.md) · [演示文稿 PDF](Exam/Defense-ZH.pdf) · [PowerPoint](Exam/Defense-ZH.pptx) · [系统架构与数据库关系](Exam/Diagrams-ZH.pdf)

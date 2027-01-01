@@ -1,21 +1,25 @@
-<!DOCTYPE html>
-<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="#{profile}"></title>
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/menu.css">
-</head>
-<body>
-<header th:replace="~{shared :: menu}"></header>
-<main class="auth-card standalone">
-    <section class="profile">
-        <h2 th:text="#{profile}"></h2>
-        <p><strong th:text="#{name}"></strong> <span th:text="${user.fullName}"></span></p>
-        <p><strong th:text="#{email}"></strong> <span th:text="${user.email}"></span></p>
-        <p><strong th:text="#{role}"></strong> <span th:text="#{member}"></span></p>
-    </section>
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="#{profile}">KnowledgeHub</title><link rel="stylesheet" href="/css/style.css"><script src="/js/app.js"></script></head>
+<body><header th:replace="~{shared :: menu}"></header>
+<main>
+<div class="grid"><section class="panel">
+<h1 th:text="#{profile}"></h1>
+<img th:if="${me.avatar!=null}" class="avatar big" th:src="@{/media/{i}(i=${me.avatar})}" alt="">
+<a th:href="@{/people/{id}(id=${me.id})}" th:text="#{publicProfile}"></a><p th:text="${me.email}"></p>
+<p th:if="${param.invalid!=null}" th:text="#{invalidProfile}"></p><p th:if="${param.done!=null}" th:text="#{done}"></p>
+<form class="stack" method="post" th:action="@{/profile}" enctype="multipart/form-data">
+<label>[[#{name}]]<input name="fullName" maxlength="100" th:value="${me.full_name}" required></label>
+<label>[[#{bio}]]<textarea name="bio" maxlength="500" th:text="${me.bio}"></textarea></label>
+<label>[[#{avatar}]]<input type="file" name="avatar" accept="image/jpeg,image/png"></label>
+<label th:if="${me.avatar!=null}"><input type="checkbox" name="remove"> [[#{remove}]]</label>
+<small th:text="#{uploadHint}"></small><button th:text="#{save}"></button>
+</form></section>
+<section class="panel"><h2 th:text="#{change}"></h2>
+<form class="stack" method="post" th:action="@{/password}">
+<label>[[#{current}]]<input type="password" autocomplete="current-password" name="current" required></label>
+<label>[[#{replacement}]]<input type="password" autocomplete="new-password" name="replacement" minlength="8" required></label>
+<button th:text="#{change}"></button></form></section></div>
 </main>
-</body>
-</html>
+</body></html>

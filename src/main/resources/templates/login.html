@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="#{login}"></title>
     <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/menu.css">
+    <script src="/js/app.js"></script>
 </head>
 <body>
 <header th:replace="~{shared :: menu}"></header>
-<main class="auth-container">
+<main class="auth-container"><p th:if="${demoMode}" class="panel">DEMO<br>student@demo.test<br>admin@demo.test<br>🔑 WebDemo2027!</p>
     <div class="auth-card">
         <h2 th:text="#{login}"></h2>
         <p class="error-message" th:if="${param.error != null}" th:text="#{failed}"></p>

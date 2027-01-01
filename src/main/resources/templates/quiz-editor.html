@@ -1,0 +1,8 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="#{newTest}">KnowledgeHub</title><link rel="stylesheet" href="/css/style.css"><script src="/js/app.js"></script></head>
+<body><header th:replace="~{shared :: menu}"></header>
+<main>
+<section class="panel narrow"><h1>[[#{newTest}]]</h1><form class="stack" method="post" th:action="@{/quizzes}" id="builder"><input name="title" required maxlength="140" th:placeholder="#{quizTitle}"><fieldset class="stack"><legend>[[#{promptText}]] <b>1</b></legend><input name="prompt" maxlength="400" required th:placeholder="#{promptText}"><input name="a" required maxlength="180" placeholder="A"><input name="b" required maxlength="180" placeholder="B"><input name="c" required maxlength="180" placeholder="C"><label>[[#{correctOpt}]] <select name="correct"><option value="0">A</option><option value="1">B</option><option value="2">C</option></select></label></fieldset><div class="row"><button type="button" id="plus">+ [[#{promptText}]]</button><button type="button" id="minus" disabled>− [[#{promptText}]]</button><button>[[#{newTest}]]</button></div></form></section>
+</main></body></html>

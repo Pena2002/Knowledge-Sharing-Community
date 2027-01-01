@@ -1,0 +1,8 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="#{historyTest}">KnowledgeHub</title><link rel="stylesheet" href="/css/style.css"><script src="/js/app.js"></script></head>
+<body><header th:replace="~{shared :: menu}"></header>
+<main>
+<section class="panel narrow"><a href="/certificates">← [[#{historyTest}]]</a><h1>[[${result.title}]]</h1><h2>[[${result.score}]] / [[${result.total}]] · [[${result.score*100/result.total}]]%</h2><progress max="100" th:value="${result.score*100/result.total}"></progress><p>[[#{passRule}]]</p><div class="row"><a class="btn" th:if="${result.passed}" th:href="|/certificates/${result.id}.pdf|">↓ [[#{certificate}]] PDF</a><a th:href="|/quizzes/${result.quiz_id}|">[[#{againTest}]]</a></div></section>
+</main></body></html>

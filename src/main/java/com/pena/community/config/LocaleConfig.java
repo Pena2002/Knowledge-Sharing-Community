@@ -13,10 +13,13 @@ import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 @Configuration
 public class LocaleConfig implements WebMvcConfigurer {
 
+    @org.springframework.beans.factory.annotation.Value("${site.language:en}")
+    private Locale defaultLocale;
+
     @Bean
     public LocaleResolver localeResolver() {
         SessionLocaleResolver resolver = new SessionLocaleResolver();
-        resolver.setDefaultLocale(Locale.ENGLISH);
+        resolver.setDefaultLocale(defaultLocale);
         return resolver;
     }
 

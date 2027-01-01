@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>KnowledgeHub · 系统架构与实体关系</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1100px;color:#14363b;font:21px Arial;background:#f7faf8}section{padding:24px;break-after:page}h1{font-size:32px}b{color:#096d61}article{display:grid;grid-template-columns:1fr 64px 1fr 64px 1fr;align-items:center;text-align:center;margin:18px 0}div{background:#e0f2ed;border-radius:12px;padding:18px;line-height:1.5}i{font-style:normal;color:#096d61}small{display:block}p{line-height:1.5}#er div{padding:12px}#er article{margin:12px 0}footer{line-height:1.6;font-size:18px}@page{size:A4 landscape;margin:10mm}@media print{section{padding:0}body{font-size:16px}}@media(max-width:740px){article{font-size:14px;grid-template-columns:1fr 30px 1fr 30px 1fr}div{overflow-wrap:anywhere}}
+</style>
+<section id="mvc"><h1>从浏览器请求到页面响应</h1>
+<article><div><b>浏览器</b><small>HTML, CSS, JavaScript</small></div><i>→</i><div><b>Spring Security</b><small>会话、角色、CSRF</small></div><i>→</i><div><b>Controller</b><small>GET 或 POST</small></div></article>
+<article><div><b>H2</b><small>本地数据库</small></div><i>↔</i><div><b>JDBC 与 JPA</b><small>读写数据</small></div><i>↔</i><div><b>Java</b><small>校验与计算</small></div></article>
+<article><div><b>Model</b><small>查询结果</small></div><i>→</i><div><b>Thymeleaf</b><small>HTML 模板</small></div><i>→</i><div><b>浏览器</b><small>页面显示</small></div></article>
+<p>实时搜索时，浏览器通过 <b>/api/search</b> 获取 JSON 数据，只更新候选列表。提交评论后，浏览器从服务器返回的 HTML 中提取讨论区并更新页面。</p></section>
+<section id="er"><h1>数据库主要实体关系</h1>
+<article><div>users</div><i>1 → N</i><div><b>knowledge_articles</b></div><i>1 → N</i><div>replies</div></article><article><div>users</div><i>1 → N</i><div><b>questions</b></div><i>1 → N</i><div>answers</div></article><article><div>users</div><i>1 → N</i><div><b>quizzes</b></div><i>1 → N</i><div>quiz_items</div></article><article><div>users</div><i>1 → N</i><div><b>attempts</b></div><i>N ← 1</i><div>quizzes</div></article><article><div>users</div><i>1 → N</i><div><b>feedback</b></div><i>N ← 1</i><div>knowledge_articles</div></article><article><div>users</div><i>1 → N</i><div><b>reports</b></div><i>N ← 1</i><div>knowledge_articles</div></article>
+<footer>1 → N 表示一对多。例如，一名用户可以发表多篇文章。用户也可以发表评论和回答问题。<br>media 保存用户头像及文章附件，follows 和 letters 分别记录关注关系和私信。notices 记录通知，settings 和 topics 管理设置及分类。learning_scores 视图负责计算积分。</footer></section></html>

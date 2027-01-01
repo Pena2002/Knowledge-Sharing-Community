@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="#{register}"></title>
     <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/menu.css">
+    <script src="/js/app.js"></script>
 </head>
 <body>
 <header th:replace="~{shared :: menu}"></header>
@@ -13,6 +13,7 @@
     <div class="auth-card">
         <h2 th:text="#{register}"></h2>
         <p class="error-message" th:if="${error != null}" th:text="${#messages.msg(error)}"></p>
+        <small th:if="${firstAccount}" th:text="#{firstAdmin}"></small>
         <form th:action="@{/register}" method="post">
             <input name="fullName" required maxlength="100" th:placeholder="#{name}">
             <input type="email" name="email" required maxlength="254" th:placeholder="#{email}">

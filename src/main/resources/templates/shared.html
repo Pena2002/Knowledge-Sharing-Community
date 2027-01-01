@@ -1,26 +1,30 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<body>
-<header th:fragment="menu" class="menu">
-    <a href="/" class="logo">Knowledge<span>Hub</span></a>
-    <a href="/" th:text="#{home}"></a>
-    <a href="/knowledge" th:text="#{explore}"></a>
-    <a href="/dashboard" th:if="${session.SPRING_SECURITY_CONTEXT != null}" th:text="#{dash}"></a>
-    <th:block th:if="${session.SPRING_SECURITY_CONTEXT == null}">
-        <a href="/login" th:text="#{login}"></a>
-        <a href="/register" th:text="#{register}"></a>
-    </th:block>
-    <form th:if="${session.SPRING_SECURITY_CONTEXT != null}" method="post" th:action="@{/logout}">
-        <button th:text="#{logout}"></button>
-    </form>
-    <div class="languages" >
-        <a th:each="code : ${ {'en','tk','ru','zh'} }" th:href="@{''(lang=${code},q=${query},category=${selectedCategory})}"
-           th:text="${code == 'zh' ? '中文' : #strings.toUpperCase(code)}"></a>
-    </div>
-</header>
-<form th:fragment="search" class="search-box" action="/knowledge" method="get">
-    <input name="q" th:value="${param.q}" th:placeholder="#{query}" th:aria-label="#{query}">
-    <button th:text="#{search}"></button>
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<header th:fragment="menu">
+ <div class="bar">
+  <a href="/" class="logo"><svg width="34" height="34" viewBox="0 0 36 36" fill="none"><path fill="#0e8b7a" d="M1 4Q9 3 16 10V33Q9 26 1 27Z"/><path fill="#f19d43" d="M35 4Q27 3 20 10V33Q27 26 35 27Z"/><path fill="#80c9b3" d="M10 0Q20 1 21 7L18 10Z"/></svg><th:block th:if="${#locale.language=='zh'}">干货铺</th:block><th:block th:unless="${#locale.language=='zh'}">Knowledge<span>Hub</span></th:block></a>
+  <nav><a href="/" th:text="#{home}"></a><a href="/knowledge" th:text="#{explore}"></a>
+   <a href="/people" th:text="#{members}"></a>
+   <a th:if="${me.id != 0}" href="/dashboard" th:text="#{dash}"></a>
+  <a href="/questions">[[#{qa}]]</a><a href="/quizzes">[[#{tests}]]</a><a href="/leaderboard">[[#{rankTop}]]</a></nav>
+  <div class="tools">
+   <select id="language" aria-label="Language"><option th:each="l:${ {'en','tk','ru','zh'} }" th:value="${l}" th:selected="${#locale.language==l}" th:text="${l=='zh'?'中文':#strings.toUpperCase(l)}"></option></select>
+   <button class="icon" id="theme" th:title="#{theme}" th:aria-label="#{theme}">☾</button>
+   <th:block th:if="${me.id == 0}"><a href="/login" th:text="#{login}"></a><a class="btn" href="/register" th:text="#{register}"></a></th:block>
+   <th:block th:if="${me.id != 0}">
+    <a class="bell" href="/messages" th:aria-label="#{messages}" th:title="#{messages}"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 6l9 7 9-7"/></svg><b th:if="${me.mail>0}" th:text="${me.mail}"></b></a>
+    <a class="bell" href="/notices" th:title="#{notices}" th:aria-label="#{notices}"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0"/></svg><b th:if="${me.unread>0}" th:text="${me.unread}"></b></a>
+    <details><summary th:title="${me.full_name}"><img th:if="${me.avatar!=null}" class="avatar" th:src="@{/media/{i}(i=${me.avatar})}" alt=""><span class="avatar" th:unless="${me.avatar!=null}" th:text="${#strings.substring(me.full_name,0,1)}"></span></summary>
+     <div class="dropdown"><a href="/profile" th:text="#{profile}"></a><a href="/knowledge/my" th:text="#{mine}"></a><a href="/saved" th:text="#{saved}"></a><a href="/following" th:text="#{following}"></a><a href="/admin" th:if="${me.role=='ROLE_ADMIN'}" th:text="#{admin}"></a><form th:action="@{/logout}" method="post"><button class="link" th:text="#{logout}"></button></form></div>
+    </details>
+   </th:block>
+  </div>
+ </div>
+<div id="status" role="status" hidden th:data-user="${me.id}" th:data-ok="#{done}" th:data-error="#{tryLater}" th:data-drop="#{dropHere}" th:data-none="#{noData}"></div><div th:if="${demoMode}" class="demo">DEMO · 8081</div></header>
+<form th:fragment="search" class="search" th:action="${path=='/'?'/knowledge':path}" method="get">
+ <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+ <input name="q" th:value="${query}" th:placeholder="#{query}" th:aria-label="#{query}">
+ <input type="hidden" name="category" th:if="${!selectedCategory.isEmpty()}" th:value="${selectedCategory}">
+ <button th:text="#{search}"></button>
 </form>
-</body>
-</html>
+</body></html>

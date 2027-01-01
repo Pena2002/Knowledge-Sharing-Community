@@ -1,0 +1,10 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="#{notices}">KnowledgeHub</title><link rel="stylesheet" href="/css/style.css"><script src="/js/app.js"></script></head>
+<body><header th:replace="~{shared :: menu}"></header>
+<main>
+<section class="panel narrow"><h1 th:text="#{notices}"></h1><p th:if="${items.isEmpty()}" th:text="#{quiet}"></p>
+<a class="notice" th:each="n:${items}" th:href="${n.article_id==null ? '/people/'+n.actor : '/read/'+n.article_id}"><b th:text="${n.full_name}"></b> [[${#messages.msg(n.event_type)}]]<br><span th:text="${n.title}"></span></a></section>
+</main>
+</body></html>

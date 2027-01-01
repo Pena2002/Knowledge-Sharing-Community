@@ -28,22 +28,25 @@ public class UserController {
         this.passwordEncoder = encoder;
     }
 
-    // Home page
-    @GetMapping("/")
-    public String home() {
-        return "index";
+    @org.springframework.beans.factory.annotation.Value("${spring.datasource.url}")
+    private String url;
+
+    @InitBinder("user")
+    void registrationFields(org.springframework.web.bind.WebDataBinder binder) {
+        binder.setAllowedFields("fullName","email","password");
     }
 
     // Register page
     @GetMapping("/register")
     public String registerPage(Model model) {
         model.addAttribute("user", new User());
+        model.addAttribute("firstAccount",url.startsWith("jdbc:h2:file:") && userRepository.count()==0);
         return "register";
     }
 
     // Register user
     @PostMapping("/register")
-    public String registerUser(
+    public synchronized String registerUser(
             @ModelAttribute User user,
             Model model) {
 
@@ -65,7 +68,7 @@ public class UserController {
                 passwordEncoder.encode(user.getPassword())
         );
 
-        user.setRole("ROLE_USER");
+        user.setRole(url.startsWith("jdbc:h2:file:") && userRepository.count()==0 ? "ROLE_ADMIN" : "ROLE_USER");
 
         try {
             userService.saveUser(user);
@@ -83,10 +86,4 @@ public class UserController {
         return "login";
     }
 
-    @GetMapping({"/dashboard", "/profile"})
-    public String dashboard(java.security.Principal principal, Model model,
-                            jakarta.servlet.http.HttpServletRequest request) {
-        model.addAttribute("user", userRepository.findByEmailIgnoreCase(principal.getName()).orElseThrow());
-        return request.getRequestURI().equals("/profile") ? "profile" : "dashboard";
-    }
 }

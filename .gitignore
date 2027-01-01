@@ -50,3 +50,4 @@ application-local.*
 backups/
 !src/main/resources/schema.sql
 !src/main/resources/schema-postgres.sql
+!src/main/resources/community.sql

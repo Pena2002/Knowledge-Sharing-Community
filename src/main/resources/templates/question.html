@@ -1,0 +1,10 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="#{qa}">KnowledgeHub</title><link rel="stylesheet" href="/css/style.css"><script src="/js/app.js"></script></head>
+<body><header th:replace="~{shared :: menu}"></header>
+<main>
+<section class="panel narrow"><a href="/questions">← [[#{qa}]]</a><h1>[[${question.title}]]</h1>[[${question.full_name}]]<p class="prose">[[${question.body}]]</p>
+<form class="stack" th:if="${me.id!=0}" method="post" th:action="|/questions/${question.id}/answer|"><textarea name="body" required maxlength="3000" th:placeholder="#{detailsText}"></textarea><button>[[#{replyNow}]]</button></form>
+<div class="reply" th:each="a:${answers}"><strong>[[${a.full_name}]]</strong> <span class="tag" th:if="${a.accepted}">✓ [[#{bestReply}]]</span><p class="prose">[[${a.body}]]</p><form th:if="${question.author_id==me.id and a.author_id!=me.id and !a.accepted}" th:action="|/questions/${question.id}/accept/${a.id}|" method="post"><button>[[#{markBest}]]</button></form></div></section>
+</main></body></html>

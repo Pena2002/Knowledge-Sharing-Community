@@ -1,0 +1,48 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="#{read}">KnowledgeHub</title><link rel="stylesheet" href="/css/style.css"><script src="/js/app.js"></script></head>
+<body><header th:replace="~{shared :: menu}"></header>
+<main>
+<article class="panel narrow">
+<a href="/knowledge" th:text="|← #{explore}|"></a>
+<button class="link print" type="button" id="print" th:text="#{print}"></button>
+<p th:if="${post.stage!='live'}" th:text="${#messages.msg(post.stage)}"></p>
+<h1 th:text="${post.title}"></h1>
+<div class="meta"><img class="avatar" th:if="${post.avatar!=null}" th:src="@{/media/{i}(i=${post.avatar})}" alt=""><a th:href="@{/people/{id}(id=${post.author_id})}" th:text="${post.writer}"></a>
+<span>[[${minutes}]] [[#{minutes}]]</span>
+<span th:text="${#strings.substring(post.created_at.toString(),0,10)}"></span>
+<span th:text="|${post.hits} #{views}|"></span></div>
+<p th:text="${post.about}"></p>
+<img class="full" th:if="${post.cover!=null}" th:src="@{/media/{i}(i=${post.cover})}" alt="">
+<div class="prose" th:if="${post.rich==null}" th:text="${post.content}"></div>
+<div class="prose rich" th:if="${post.rich!=null}" th:utext="${post.rich}"></div>
+<p th:text="${post.tags}"></p>
+<div class="gallery"><a th:each="i:${gallery}" th:href="@{/media/{id}(id=${i})}"><img th:src="@{/media/{id}(id=${i})}" alt=""></a></div>
+<a class="btn" th:if="${post.attachment!=null}" th:href="@{/media/{i}(i=${post.attachment})}" th:text="#{download}"></a>
+<form class="actions" th:if="${me.id!=0 and post.stage=='live'}" th:action="@{/knowledge/{id}/action(id=${post.id})}" method="post">
+<button name="action" value="like" th:classappend="${post.rating==1?'active':''}" th:text="|♡ #{like} · ${post.likes}|"></button>
+<button name="action" value="dislike" th:classappend="${post.rating==-1?'active':''}" th:text="|#{dislike} · ${post.dislikes}|"></button>
+<button name="action" value="bookmark" th:classappend="${post.bookmarked?'active':''}" th:text="${#messages.msg(post.bookmarked?'unbookmark':'bookmark')}"></button>
+<button name="action" value="follow" th:if="${me.id!=post.author_id}" th:text="${#messages.msg(subscribed?'unfollow':'follow')}"></button>
+</form>
+<div class="actions" th:if="${me.id==post.author_id or me.role=='ROLE_ADMIN'}">
+<a th:if="${me.id==post.author_id}" th:href="@{/knowledge/{id}/edit(id=${post.id})}" th:text="#{edit}"></a>
+<form method="post" th:data-confirm="#{confirm}" th:action="@{/knowledge/{id}/delete(id=${post.id})}"><button class="danger" th:text="#{delete}"></button></form></div>
+<section th:if="${me.role=='ROLE_ADMIN' and !reports.isEmpty()}" class="reply"><h3 th:text="#{reports}"></h3><p th:each="flag:${reports}" th:text="${flag}"></p></section>
+<section th:if="${post.stage=='live'}" class="discussion">
+<form class="actions" th:if="${me.id!=0 and me.id!=post.author_id}" method="post" th:action="@{/knowledge/{id}/action(id=${post.id})}">
+<input th:placeholder="#{reason}" name="body" required maxlength="500"><button name="action" value="report" th:text="#{report}"></button>
+<span th:if="${param.reported!=null}" th:text="#{done}"></span></form>
+<h2 th:text="|#{comments} · ${post.comments}|"></h2>
+<a th:if="${me.id==0}" href="/login" th:text="#{login}"></a>
+<form th:if="${me.id!=0 and post.stage=='live'}" class="stack" method="post" th:action="@{/knowledge/{id}/action(id=${post.id})}">
+<textarea name="body" maxlength="2000" required th:placeholder="#{comment}"></textarea><button name="action" value="comment" th:text="#{comment}"></button>
+</form>
+<section class="reply" th:each="r:${replies}"><a th:href="@{/people/{i}(i=${r.user_id})}" th:text="${r.full_name}"></a><p th:text="${r.body}"></p>
+<form th:if="${r.user_id==me.id or me.role=='ROLE_ADMIN'}" method="post" th:data-confirm="#{confirm}" th:action="@{/read/{id}/remove/{reply}(id=${post.id},reply=${r.id})}"><button class="danger" th:text="#{delete}"></button></form></section>
+<h2 th:if="${!related.isEmpty()}" th:text="#{related}"></h2>
+<a class="notice" th:each="item:${related}" th:href="@{/read/{id}(id=${item.id})}" th:text="${item.title}"></a>
+</section></article>
+</main>
+</body></html>

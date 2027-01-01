@@ -1,116 +1,67 @@
-<!DOCTYPE html>
-<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="#{explore}"></title>
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            background: #eef3fa;
-            font-family: Arial, sans-serif;
-            color: #172b4d;
-        }
-
-        header {
-            background: white;
-            padding: 20px 6%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .logo {
-            font-size: 25px;
-            font-weight: bold;
-        }
-
-        .logo span {
-            color: orange;
-        }
-
-        a {
-            color: #0866df;
-            text-decoration: none;
-            margin-right: 15px;
-        }
-
-        .container {
-            max-width: 1000px;
-            margin: 40px auto;
-            padding: 20px;
-        }
-
-        .article {
-            background: white;
-            border-radius: 15px;
-            padding: 25px;
-            margin-bottom: 20px;
-            box-shadow: 0 5px 20px #dce4ef;
-        }
-
-        .category {
-            background: #e1edff;
-            color: #0866df;
-            padding: 6px 12px;
-            border-radius: 20px;
-            display: inline-block;
-        }
-
-        .author {
-            color: #777;
-            font-size: 14px;
-        }
-
-        .content {
-            line-height: 1.8;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-        }
-
-        form {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 25px;
-        }
-
-        input {
-            flex: 1;
-            min-width: 0;
-            padding: 13px;
-            border: 1px solid #ccd6e4;
-            border-radius: 8px;
-        }
-
-        button {
-            background: #0866df;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-    </style>
-    <link rel="stylesheet" href="/css/menu.css">
-</head>
-<body>
-<header th:replace="~{shared :: menu}"></header>
-<main class="container">
-    <h1 th:text="${#messages.msg(pageTitle)}"></h1>
-    <form th:replace="~{shared :: search}"></form>
-    <p th:if="${#lists.isEmpty(articles)}" th:text="#{empty}"></p>
-    <article class="article" th:each="article : ${articles}">
-        <span class="category" th:if="${article.category}" th:text="${#messages.msgOrNull(#strings.replace(article.category,' ','')) ?: article.category}"></span>
-        <h2 th:text="${article.title}"></h2>
-        <p class="author" th:text="${article.author}"></p>
-        <p class="content" th:text="${article.content}"></p>
-    </article>
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="#{explore}">KnowledgeHub</title><link rel="stylesheet" href="/css/style.css"><script src="/js/app.js"></script></head>
+<body><header th:replace="~{shared :: menu}"></header>
+<main>
+<section th:if="${path=='/'}" class="hero">
+ <div class="heroCopy"><div class="eyebrow" th:text="#{community}"></div>
+ <h1 th:text="#{headline}"></h1><p th:text="#{intro}"></p>
+ <form th:replace="~{shared :: search}"></form></div>
+ <svg class="scene" viewBox="0 0 540 340" aria-hidden="true">
+ <defs>
+  <linearGradient id="page" x2="0" y2="1"><stop stop-color="#fff9d9"/><stop offset="1" stop-color="#ecbe84"/></linearGradient>
+  <path id="tree" d="M0 0l-9 21h4l-8 15h5l-9 17h14v8h6v-8h14L8 36h5L5 21h4Z"/>
+  <path id="bird" d="M0 0q10 0 16 9Q20 1 33 0Q21 4 16 15Q11 5 0 0"/>
+ </defs>
+ <circle cx="307" cy="154" r="142" fill="#b6e0ce"/>
+ <circle cx="307" cy="154" r="117" fill="#cdead8"/>
+ <circle cx="336" cy="99" r="52" fill="#ffb460"/>
+ <path fill="#fff9dc" d="M120 94h177q-12-10-53-10q-7-19-35-12q-22-35-46 6q-30 0-43 16M365 61h126q-12-12-31-9q-13-32-43-7q-42-1-52 16"/>
+ <path fill="#69b4a5" d="M85 221 221 100l57 61 50-42 93 96Z"/>
+ <path fill="#267e79" d="m209 224 155-122 101 116Z"/>
+ <path fill="#fff8df" d="m183 134 38-34 34 36-29-13-5 12-11-13Zm144-3 37-29 25 29-21-8-6 10-8-12Z"/>
+ <path fill="#11625e" d="M81 224Q160 123 277 204Q414 120 481 213L307 265Z"/>
+ <path d="M270 184Q380 196 298 210Q249 215 329 242H217Q190 215 281 207Q355 196 270 184" fill="#9ed5be"/>
+ <g fill="#0a4748"><use href="#tree" transform="translate(128 146) scale(1.7)"/><use href="#tree" transform="translate(164 182)"/><use href="#tree" transform="translate(422 134) scale(1.8)"/><use href="#tree" transform="translate(454 173) scale(1.25)"/><use href="#tree" transform="translate(395 179) scale(.85)"/>
+ <use href="#bird" x="251" y="52"/><use href="#bird" transform="translate(291 38) scale(.55)"/><use href="#bird" transform="translate(254 83) scale(.5)"/></g>
+ <ellipse cx="277" cy="301" rx="196" ry="15" fill="#124747" opacity=".13"/>
+ <path d="M40 238q144-24 239 22 101-47 237-22l-34 45q-119-21-192 22h-23Q177 262 74 283Z" fill="#0b4346"/>
+ <path d="M54 232q126-33 225 23 104-56 223-23l-26 39q-119-12-197 26-88-37-198-26Z" fill="url(#page)"/>
+ <path d="M77 208q112-19 202 47 91-66 201-47l-20 47q-111-6-181 34-75-40-183-34Z" fill="#fff9de"/>
+ <path d="M279 255v34q-50-38-154-68 93 9 154 34" fill="#f3d69b"/>
+ <path d="M279 255v34q49-39 154-68-91 9-154 34" fill="#ffeac3"/>
+ <path d="M365 249l-16 37 15-8 11 6 13-41Z" fill="#df733d"/>
+ </svg>
+</section>
+<section th:unless="${path=='/'}" class="row"><h1 th:text="${#messages.msg(section)}"></h1><form th:replace="~{shared :: search}"></form></section>
+<h2 th:if="${path=='/'}" th:text="#{topics}"></h2>
+<nav class="topics">
+ <a th:classappend="${selectedCategory.isEmpty()?'active':''}" th:href="@{${path}(q=${query},sort=${sort})}"><span class="glyph">⊞</span>[[#{all}]]</a>
+ <a th:each="cat,i:${topics}"
+ th:classappend="${selectedCategory==cat?'active':''}" th:href="@{${path}(category=${cat},q=${query},sort=${sort})}">
+ <span class="glyph" th:text="${ {'✎','⌘','⚛','◎','✦'}[i.index%5]}"></span>
+ <span th:text="${#messages.msgOrNull(#strings.replace(cat,' ','')) ?: cat}"></span></a>
+</nav>
+<div class="row"><div class="tabs"><a th:each="s:${ {'new','popular'} }" th:classappend="${sort==s?'chosen':''}" th:href="@{${path}(q=${query},category=${selectedCategory},sort=${s})}" th:text="${s=='new'?#messages.msg('recent'):#messages.msg('popular')}"></a></div>
+<a href="/knowledge/new" class="btn" th:text="|＋ #{new}|"></a></div>
+<section class="panel empty" th:if="${articles.isEmpty()}">
+ <div class="book">✎</div><h3 th:text="#{empty}"></h3>
+ <p th:if="${query.isEmpty() and section=='explore'}" th:text="#{tip}"></p>
+ <a href="/knowledge/new" th:if="${query.isEmpty() and section=='explore'}" th:text="#{start}"></a>
+ <a href="/knowledge" th:unless="${query.isEmpty() and section=='explore'}" th:text="#{explore}"></a>
+</section>
+<div class="grid">
+ <a class="card" th:each="a:${articles}" th:href="@{/read/{id}(id=${a.id})}">
+ <img th:if="${a.cover!=null}" class="cover" loading="lazy" th:src="@{/media/{id}(id=${a.cover})}" alt="">
+ <div class="inside"><span class="tag" th:text="${#messages.msgOrNull(#strings.replace(a.category,' ','')) ?: a.category}"></span>
+ <span class="tag" th:if="${a.stage!='live'}" th:text="${#messages.msg(a.stage)}"></span>
+ <span class="tag" th:if="${a.featured}" th:text="#{featured}"></span>
+ <h2 th:text="${a.title}"></h2><p class="preview" th:text="${#strings.abbreviate(a.content,220)}"></p>
+ <small th:text="${a.tags}"></small><div class="meta"><img th:if="${a.avatar!=null}" class="avatar" th:src="@{/media/{id}(id=${a.avatar})}" alt=""><b th:text="${a.writer}"></b>
+ <span th:text="|♡ ${a.likes} · ${a.comments} #{comments} · ${a.hits} #{views}|"></span></div></div></a>
+</div>
+<div class="row"><a th:if="${page>0}" th:href="@{${path}(q=${query},category=${selectedCategory},sort=${sort},page=${page-1})}" th:text="#{previous}"></a>
+<a th:if="${more}" th:href="@{${path}(q=${query},category=${selectedCategory},sort=${sort},page=${page+1})}" th:text="#{next}"></a></div>
 </main>
-</body>
-</html>
+</body></html>

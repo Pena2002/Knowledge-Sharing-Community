@@ -1,114 +1,45 @@
-<!DOCTYPE html>
-<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="#{new}"></title>
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #eef3fa;
-            color: #172b4d;
-        }
-
-        header {
-            background: white;
-            padding: 20px 6%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .logo {
-            font-size: 25px;
-            font-weight: bold;
-        }
-
-        .logo span {
-            color: orange;
-        }
-
-        a {
-            color: #0866df;
-            text-decoration: none;
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 40px auto;
-            padding: 35px;
-            background: white;
-            border-radius: 18px;
-            box-shadow: 0 10px 40px #dce4ef;
-        }
-
-        h1 {
-            margin-top: 0;
-        }
-
-        label {
-            display: block;
-            font-weight: bold;
-            margin: 22px 0 10px;
-        }
-
-        input, select, textarea {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid #ccd6e4;
-            border-radius: 8px;
-            font-size: 16px;
-        }
-
-        textarea {
-            min-height: 250px;
-            resize: vertical;
-        }
-
-        button {
-            width: 100%;
-            margin-top: 25px;
-            padding: 15px;
-            border: none;
-            border-radius: 9px;
-            background: #0866df;
-            color: white;
-            font-size: 17px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #004eb8;
-        }
-
-        .error {
-            color: red;
-        }
-    </style>
-    <link rel="stylesheet" href="/css/menu.css">
-</head>
-<body>
-<header th:replace="~{shared :: menu}"></header>
-<main class="container">
-    <h1 th:text="#{new}"></h1>
-    <p th:if="${param.invalid != null}" th:text="#{badArticle}"></p>
-    <form th:action="@{/knowledge/save}" method="post">
-        <label for="title" th:text="#{title}"></label>
-        <input id="title" name="title" required maxlength="200">
-        <label for="category" th:text="#{category}"></label>
-        <select id="category" name="category" required>
-            <option th:each="cat : ${ {'Education','Technology','Science','World Knowledge','Other'} }"
-                    th:value="${cat}" th:text="${#messages.msg(#strings.replace(cat,' ',''))}"></option>
-        </select>
-        <label for="content" th:text="#{content}"></label>
-        <textarea id="content" name="content" maxlength="20000" required></textarea>
-        <button th:text="#{publish}"></button>
-    </form>
-</main>
-</body>
-</html>
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="#{new}">KnowledgeHub</title><link rel="stylesheet" href="/css/style.css"><script src="/js/app.js"></script></head>
+<body><header th:replace="~{shared :: menu}"></header>
+<main>
+<section class="panel editor">
+<div class="row"><h1 th:text="${#messages.msg(post.id==null?'new':'edit')}"></h1><a href="/knowledge/my" th:text="#{mine}"></a></div>
+<form id="articleForm" class="stack" method="post" enctype="multipart/form-data" th:action="@{/knowledge/save}">
+<input type="hidden" name="key" th:value="${post.id ?: 0}">
+<label>[[#{title}]]<input name="title" maxlength="200" th:value="${post.title}" required></label>
+<div class="grid">
+<label>[[#{category}]]<select name="category"><option th:each="c:${topics}" th:selected="${c==post.category}" th:value="${c}" th:text="${#messages.msgOrNull(#strings.replace(c,' ','')) ?: c}"></option></select></label>
+<label>[[#{tags}]]<input name="tags" maxlength="180" placeholder="#..." th:value="${post.tags}"></label>
+</div>
+<div class="paper">
+<div class="toolbar" role="toolbar" th:aria-label="#{content}">
+<button type="button" data-cmd="bold" th:title="#{bold}"><b>B</b></button>
+<button type="button" data-cmd="italic" th:title="#{italic}"><i>I</i></button>
+<button type="button" data-cmd="underline" th:title="#{underline}"><u>U</u></button>
+<button type="button" data-cmd="formatBlock" data-value="h2" th:title="#{heading}">H2</button>
+<button type="button" data-cmd="formatBlock" data-value="p" th:title="#{paragraph}">¶</button>
+<button type="button" data-cmd="insertUnorderedList" th:title="#{bullets}">• ☰</button>
+<button type="button" data-cmd="insertOrderedList" th:title="#{numbers}">1. ☰</button>
+<button type="button" data-cmd="formatBlock" data-value="blockquote" th:title="#{quote}">❝</button>
+<button type="button" data-cmd="removeFormat" th:title="#{clear}">T×</button>
+<button type="button" data-cmd="undo" th:title="#{undo}">↶</button>
+<button type="button" data-cmd="redo" th:title="#{redo}">↷</button>
+</div>
+<div id="writing" role="textbox" aria-multiline="true" th:aria-label="#{content}" contenteditable="true" th:data-placeholder="#{tip}"><th:block th:if="${post.rich!=null}" th:utext="${post.rich}"></th:block><th:block th:unless="${post.rich!=null}" th:text="${post.content}"></th:block></div>
+<input type="hidden" name="rich"><small id="count" th:data-error="#{badArticle}"></small>
+</div>
+<div class="grid">
+<label>[[#{cover}]] · JPG / PNG<input type="file" accept="image/jpeg,image/png" name="cover"></label>
+<label>[[#{attachment}]] · PDF / TXT<input type="file" name="file" accept=".pdf,.txt"></label>
+<label th:if="${post.cover!=null}"><input type="checkbox" name="removeCover"> [[#{remove}]] · [[#{cover}]]</label>
+<label th:if="${post.attachment!=null}"><input type="checkbox" name="removeFile"> [[#{remove}]] · [[#{attachment}]]</label>
+</div>
+<label>[[#{gallery}]] · JPG / PNG<input type="file" multiple name="photos" accept="image/jpeg,image/png"></label>
+<div class="gallery" th:if="${gallery!=null and !gallery.isEmpty()}"><img th:each="i:${gallery}" th:src="@{/media/{id}(id=${i})}" alt=""><label><input type="checkbox" name="removePhotos"> [[#{remove}]]</label></div>
+<small th:text="#{uploadHint}"></small>
+<div class="actions"><button type="submit" name="intent" value="publish" th:text="${#messages.msg(post.stage=='live'?'save':'publish')}"></button>
+<button type="submit" name="intent" value="draft" th:text="#{draftSave}"></button></div>
+</form></section>
+</main></body></html>
