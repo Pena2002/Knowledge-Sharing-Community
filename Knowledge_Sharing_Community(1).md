@@ -26,9 +26,10 @@ Dünýäniň dürli ýurtlaryndaky adamlaryň registrasiýa edip, bilimlerini ma
 - [x] My Articles, My Profile we Logout funksiýalaryny doly barlamak.
 - [x] Boş gözlegde ähli makalalaryň görkezilýändigini barlamak.
 - [x] `Knowledge.java` faýlyndaky content sütüniniň görnüşini MySQL-däki MEDIUMTEXT bilen sazlaşdyrmak.
-- [ ] Maglumatlar bazasynyň parolyny koddan aýryp, environment variables arkaly ulanmak; suratda görkezilen paroly global ýerleşdirişden öň täzelemek.
+- [x] MySQL paroly koddan aýryldy. Programma MYSQLUSER we MYSQLPASSWORD ulanýar.
+- [ ] Öň görkezilen MySQL parolyny täzelemek.
 - [x] `.gitignore` faýlyny barlamak we gizlin maglumatlary GitHub-a ýüklemezlik.
-- [ ] IntelliJ IDEA-daky bar bolan taslamany GitHub repository-sine ýüklemek.
+- [x] IntelliJ IDEA-daky bar bolan taslamany GitHub repository-sine ýüklemek.
 - [ ] Railway-da GitHub repository-sini birikdirmek we Spring Boot programmasyny deploy etmek.
 - [ ] Railway-da MySQL hyzmatyny döretmek we programma bilen birikdirmek.
 - [ ] Maglumatlar bazasynyň gurluşyny ygtybarly döretmek we zerur maglumatlary geçirmek.
@@ -37,7 +38,8 @@ Dünýäniň dürli ýurtlaryndaky adamlaryň registrasiýa edip, bilimlerini ma
 - [ ] Başga telefondan, kompýuterden we internet torundan registrasiýa, login, makala çap etmek we gözleg funksiýalaryny barlamak.
 - [x] Iňlis, hytaý, türkmen we rus dilleriniň goldawyny tamamlamak we barlamak.
 - [ ] Howpsuzlygy, ulanyjy rugsatlaryny, makalalaryň eýeçilik barlagyny we maglumatlaryň ätiýaçlyk nusgasyny sazlamak.
-- [ ] Railway hyzmatynyň nyrhyny we dowamly işleýiş şertlerini barlamak.
+- [x] Railway Free nyrhy barlandy. Diňe mugt hyzmat ulanylmaly. Resurs çägi we boş wagty durmak mümkinçiligi bar. https://docs.railway.com/pricing
+- [ ] Hasapdaky mugt çägiň Spring Boot we MySQL üçin ýeterlikdigini barlamak.
 - [ ] Google Search Console arkaly saýty tassyklamak, sitemap.xml we robots.txt sazlamak, indekslenmegini soramak.
 
 ## Häzirki ädim
