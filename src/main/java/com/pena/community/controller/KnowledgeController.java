@@ -48,6 +48,26 @@ public class KnowledgeController {
         left join feedback f on f.article_id=a.id and f.user_id=?
         """;
 
+    static String localizedArticles() {
+        String language=org.springframework.context.i18n.LocaleContextHolder.getLocale().getLanguage();
+        if(!java.util.Set.of("tk","en","ru").contains(language))return "knowledge_articles";
+        return """
+            (select k.id,k.category,k.author,k.author_id,k.created_at,k.hits,k.stage,k.rich,k.featured,
+             coalesce(t.title,k.title) as title,coalesce(t.content,k.content) as content,
+             coalesce(t.tags,k.tags) as tags from knowledge_articles k
+             left join article_texts t on t.article_id=k.id and t.lang='%s')
+            """.formatted(language);
+    }
+
+    private Map<String,Object> displayArticle(long key,long viewer) {
+        return db.queryForList(displayQuery()+" where a.id=?",viewer,key).stream().findFirst()
+                .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    private String displayQuery(){
+        return SELECT.replace("from knowledge_articles a","from "+localizedArticles()+" a");
+    }
+
     private Map<String,Object> article(long key, long viewer) {
         return db.queryForList(SELECT+" where a.id=?",viewer,key).stream().findFirst()
                 .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -87,7 +107,7 @@ public class KnowledgeController {
         if(path.equals("/") && !sort.equals("popular")) order=" order by a.featured desc,a.created_at desc,a.id desc";
         args.add(PAGE+1);
         args.add(page*PAGE);
-        var rows=db.queryForList(SELECT+where+order+" limit ? offset ?",args.toArray());
+        var rows=db.queryForList(displayQuery()+where+order+" limit ? offset ?",args.toArray());
         model.addAttribute("more",rows.size()>PAGE);
         model.addAttribute("articles",rows.subList(0,Math.min(PAGE,rows.size())));
         model.addAttribute("page",page);
@@ -164,6 +184,7 @@ public class KnowledgeController {
             check(db.update("update knowledge_articles set title=?,category=?,content=? where id=? and author_id=?",
                     title.strip(),category,content.strip(),key,uid)==1);
         }
+        if(!fresh)db.update("delete from article_texts where article_id=?",key);
         db.update("update knowledge_articles set stage=?,rich=?,tags=? where id=?",stage,clean,tags.strip(),key);
         if(stage.equals("live") && !"live".equals(previous)) notifyFollowers(db,key,uid);
         if(removePhotos) db.update("delete from media where article_id=? and kind like 'photo%'",key);
@@ -195,17 +216,17 @@ public class KnowledgeController {
     String read(@PathVariable long key,@ModelAttribute(value="me",binding=false) Map<String,Object> me,Model m,
                 jakarta.servlet.http.HttpSession session) {
         long uid=id(me);
-        var post=article(key,uid);
+        var post=displayArticle(key,uid);
         visible(post,me);
         m.addAttribute("gallery",gallery(key));
         m.addAttribute("minutes",Math.max(1,(post.get("content").toString().length()+999)/1000));
-        m.addAttribute("related",db.queryForList("select id,title from knowledge_articles where category=? and stage='live' and id<>? order by hits desc,id desc limit 3",post.get("category"),key));
+        m.addAttribute("related",db.queryForList("select id,title from "+localizedArticles()+" related where category=? and stage='live' and id<>? order by hits desc,id desc limit 3",post.get("category"),key));
         if(admin(me)) m.addAttribute("reports",db.queryForList("select reason from reports where article_id=?",String.class,key));
         String marker="view-"+key;
         if ("live".equals(post.get("stage")) && session.getAttribute(marker)==null) {
             db.update("update knowledge_articles set hits=hits+1 where id=?",key);
             session.setAttribute(marker,true);
-            post=article(key,uid);
+            post=displayArticle(key,uid);
         }
         m.addAttribute("post",post);
         m.addAttribute("subscribed",db.queryForObject("select count(*) from follows where fan=? and writer=?",Integer.class,uid,post.get("author_id"))>0);

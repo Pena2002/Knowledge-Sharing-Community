@@ -91,3 +91,9 @@ SELECT u.id,u.full_name,
  (select count(distinct question_id) from answers where author_id=u.id)*5+
  (select count(distinct quiz_id) from attempts where user_id=u.id and score*100>=total*70)*20 as points
 FROM users u WHERE not u.blocked;
+
+CREATE TABLE IF NOT EXISTS article_texts (
+ article_id BIGINT NOT NULL REFERENCES knowledge_articles(id) ON DELETE CASCADE,
+ lang VARCHAR(2) NOT NULL, title VARCHAR(255) NOT NULL, content TEXT NOT NULL,
+ tags VARCHAR(180) NOT NULL, PRIMARY KEY(article_id,lang)
+);

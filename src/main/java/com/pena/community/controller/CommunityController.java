@@ -41,7 +41,7 @@ public class CommunityController {
     String profile(@PathVariable long uid,Model m,@ModelAttribute(value="me",binding=false) Map<String,Object> me) {
         m.addAttribute("person",person(uid));
         m.addAttribute("subscribed",db.queryForObject("select count(*) from follows where writer=? and fan=?",Integer.class,uid,id(me))>0);
-        m.addAttribute("posts",db.queryForList("select id,title,hits,tags from knowledge_articles where stage='live' and author_id=? order by id desc",uid));
+        m.addAttribute("posts",db.queryForList("select id,title,hits,tags from "+KnowledgeController.localizedArticles()+" posts where stage='live' and author_id=? order by id desc",uid));
         return "person";
     }
 

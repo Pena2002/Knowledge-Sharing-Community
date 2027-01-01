@@ -50,10 +50,10 @@ public class LearningController {
     List<Map<String,Object>> search(@RequestParam(defaultValue="") String q) {
         if(q.isBlank() || q.length()>180) return List.of();
         return db.queryForList("""
-            select id as "id",title as "title",author as "author" from knowledge_articles
+            select id as "id",title as "title",author as "author" from %s articles
             where stage='live' and locate(lower(?),lower(concat(title,' ',author,' ',tags,' ',content)))>0
             order by featured desc,hits desc,id desc limit 6
-            """,q.strip());
+            """.formatted(localizedArticles()),q.strip());
     }
 
     @GetMapping("/api/online")

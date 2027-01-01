@@ -28,7 +28,71 @@ public class DemoData implements ApplicationRunner {
                && !("jdbc:h2:file:"+expected).equalsIgnoreCase(connection.getMetaData().getURL().replace('\\','/')))
                 throw new IllegalStateException("Demo database only");
         }
-        if(db.queryForObject("select count(*) from users",Long.class)>0)return;
+        if(db.queryForObject("select count(*) from users",Long.class)==0) seed();
+        seedLibrary();
+        if(db.queryForObject("select count(*) from settings where setting_key='photoTranslations2'",Integer.class)>0)return;
+        var originals=new java.util.ArrayList<>(notes.lines().toList());
+        resource("library.txt").lines().map(line->{ String[] f=line.split("[|]"); return f[2]+"|"+f[1]+"|"+f[3]; }).forEach(originals::add);
+        var translations=resource("translations.txt").lines().toList();
+        String[] languages={"tk","en","ru"};
+        for(int i=0;i<originals.size();i++){
+            String[] source=originals.get(i).split("[|]");
+            var articles=db.queryForList("""
+                select a.id from knowledge_articles a join users u on u.id=a.author_id
+                where a.title=? and a.content=? and a.tags=? and u.email like '%@demo.test'
+                """,Long.class,source[0],source[2],source[1]);
+            if(articles.size()!=1)continue;
+            long id=articles.get(0);
+            String[] text=translations.get(i).split("[|]");
+            for(int k=0;k<3;k++)
+                db.update("merge into article_texts(article_id,lang,title,content,tags) key(article_id,lang) values(?,?,?,?,?)",
+                    id,languages[k],text[2*k],text[2*k+1],text[6+k]);
+            var old=db.queryForList("select payload from media where article_id=? and kind='cover' and mime='image/png'",byte[].class,id);
+            if(!old.isEmpty() && java.util.Arrays.equals(old.get(0),new org.springframework.core.io.ClassPathResource("illustrations/"+i+".png").getContentAsByteArray())){
+                db.update("update media set mime='image/jpeg',payload=? where article_id=? and kind='cover'",photo(i),id);
+            }
+        }
+        db.update("insert into settings(setting_key,enabled) values('photoTranslations2',true)");
+    }
+
+    private String resource(String name) throws java.io.IOException {
+        return new org.springframework.core.io.ClassPathResource(name).getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    private byte[] photo(int index) throws java.io.IOException {
+        return new org.springframework.core.io.ClassPathResource("photographs/"+index+".jpg").getContentAsByteArray();
+    }
+
+    private void seedLibrary() throws java.io.IOException {
+        if(db.queryForObject("select count(*) from settings where setting_key='library100'",Integer.class)>0)return;
+        var authors=db.queryForList("select id,full_name from users where email like '%@demo.test' order by id");
+        if(authors.isEmpty())return;
+        int index=0;
+        for(String line:notes.lines().toList()){
+            var title=line.split("[|]")[0];
+            var ids=db.queryForList("select a.id from knowledge_articles a join users u on a.author_id=u.id where a.title=? and u.email like '%@demo.test' and not exists(select 1 from media m where m.article_id=a.id and m.kind='cover')",Long.class,title);
+            if(!ids.isEmpty())cover(ids.get(0),index);
+            index++;
+        }
+        var list=new org.springframework.core.io.ClassPathResource("library.txt").getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        for(String line:list.lines().toList()){
+            var fields=line.split("[|]");
+            var user=authors.get(index%authors.size());
+            db.update("insert into knowledge_articles(category,tags,title,content,author_id,author,created_at) values(?,?,?,?,?,?,?)",
+                fields[0],fields[1],fields[2],fields[3],user.get("id"),user.get("full_name"),java.time.LocalDateTime.now().minusMinutes(100-index));
+            cover(last("knowledge_articles"),index++);
+        }
+        if(index!=100)throw new IllegalStateException("Incomplete demo library");
+        db.update("insert into settings(setting_key,enabled) values('library100',true)");
+    }
+
+    private void cover(long article,int index) throws java.io.IOException {
+        var bytes=photo(index);
+        db.update("insert into media(article_id,kind,mime,payload) values(?,'cover','image/jpeg',?)",article,bytes);
+    }
+
+    private void seed(){
+
         String[] names={"林晓","李明","王雨晴","陈浩","周宁","孙悦","张晨","赵欣","刘洋","杨帆","许静","吴桐"};
         long[] users=new long[names.length];
         for(int i=0;i<names.length;i++){
@@ -37,7 +101,34 @@ public class DemoData implements ApplicationRunner {
                     names[i],email,encoder.encode("WebDemo2027!"),i==0?"ROLE_ADMIN":"ROLE_USER");
             users[i]=last("users");
         }
-        String notes="""
+        int i=0;
+        for(String line:notes.lines().toList()){
+            String[] a=line.split("[|]");
+            int u=i%12;
+            db.update("insert into knowledge_articles(title,tags,content,category,author,author_id,hits,featured,created_at) values(?,?,?,?,?,?,?,?,?)",
+                a[0],a[1],a[2],i%3==0?"Education":i%3==1?"Technology":"Science",names[u],users[u],10+i*7,i>=28,java.time.LocalDateTime.now().minusHours(30-i));
+            long post=last("knowledge_articles");
+            for(int k=1;k<=i%5+1;k++)
+                db.update("insert into feedback(article_id,user_id,vote) values(?,?,1)",post,users[(u+k)%12]);
+            if(i%4==0)db.update("insert into replies(article_id,user_id,body) values(?,?,?)",post,users[(u+2)%12], "下次实验课可以试试这个方法。#"+a[1]);
+            i++;
+        }
+        for(String[] quiz:new String[][]{
+            {"SQL 基础","哪个函数统计行数？|COUNT|SUM|MIN","哪个子句用于分组？|LIMIT|GROUP BY|WHERE","哪个关键字用于连接两张表？|ORDER BY|MAX|JOIN"},
+            {"Web 基础","哪种语言描述网页结构？|HTML|CSS|SQL","哪种语言用于设置网页颜色？|SQL|CSS|HTTP","找不到页面时通常返回哪个状态码？|200|201|404"}}){
+            db.update("insert into quizzes(author_id,title) values(?,?)",users[0],quiz[0]);
+            long q=last("quizzes");
+            for(int k=1;k<=3;k++){
+                String[] a=quiz[k].split("[|]");
+                db.update("insert into quiz_items(quiz_id,prompt,opt_a,opt_b,opt_c,correct) values(?,?,?,?,?,?)",q,a[0],a[1],a[2],a[3],k-1);
+            }
+            db.update("insert into attempts(quiz_id,user_id,score,total) values(?,?,3,3)",q,users[3]);
+        }
+        db.update("insert into questions(author_id,title,body) values(?,?,?)",users[1],"为什么 CSS 没有更新？","修改了样式文件，页面还是显示原来的颜色。");
+        db.update("insert into answers(question_id,author_id,body,accepted) values(?,?,?,true)",last("questions"),users[0],"按 Ctrl + F5 强制刷新，再到网络面板检查 CSS 文件的请求地址。");
+        db.update("insert into questions(author_id,title,body) values(?,?,?)",users[0],"测验成绩保存在哪里？","关闭浏览器后，如何再次查看以前的成绩？");
+    }
+    private static final String notes="""
 如何组织网页结构|HTML|用 h1 标出页面主标题，用 main 包裹主要内容。设置 lang 属性可以帮助屏幕阅读器选择合适的发音。
 图片的替代文本怎么写？|HTML|在 alt 属性中描述图片传递的信息。纯装饰图片可以使用空的 alt 属性，让屏幕阅读器跳过它。
 用键盘填写表单|HTML|将 label 的 for 属性与输入框的 id 对应。按 Tab 键检查焦点是否依次经过所有必填项。
@@ -69,31 +160,4 @@ List 与 Set 的区别|Java|List 保留顺序且允许重复，Set 保留不同�
 本地服务器的地址和端口|HTTP|127.0.0.1 指向当前计算机。端口用于区分本机运行的不同服务，本项目的演示端口为 8081。
 如何检查数据库备份？|SQL|将备份保存在独立位置。把备份恢复到单独的测试数据库，再比较文章和用户数量，确认数据完整。
 """;
-        int i=0;
-        for(String line:notes.lines().toList()){
-            String[] a=line.split("[|]");
-            int u=i%12;
-            db.update("insert into knowledge_articles(title,tags,content,category,author,author_id,hits,featured,created_at) values(?,?,?,?,?,?,?,?,?)",
-                a[0],a[1],a[2],i%3==0?"Education":i%3==1?"Technology":"Science",names[u],users[u],10+i*7,i>=28,java.time.LocalDateTime.now().minusHours(30-i));
-            long post=last("knowledge_articles");
-            for(int k=1;k<=i%5+1;k++)
-                db.update("insert into feedback(article_id,user_id,vote) values(?,?,1)",post,users[(u+k)%12]);
-            if(i%4==0)db.update("insert into replies(article_id,user_id,body) values(?,?,?)",post,users[(u+2)%12], "下次实验课可以试试这个方法。#"+a[1]);
-            i++;
-        }
-        for(String[] quiz:new String[][]{
-            {"SQL 基础","哪个函数统计行数？|COUNT|SUM|MIN","哪个子句用于分组？|LIMIT|GROUP BY|WHERE","哪个关键字用于连接两张表？|ORDER BY|MAX|JOIN"},
-            {"Web 基础","哪种语言描述网页结构？|HTML|CSS|SQL","哪种语言用于设置网页颜色？|SQL|CSS|HTTP","找不到页面时通常返回哪个状态码？|200|201|404"}}){
-            db.update("insert into quizzes(author_id,title) values(?,?)",users[0],quiz[0]);
-            long q=last("quizzes");
-            for(int k=1;k<=3;k++){
-                String[] a=quiz[k].split("[|]");
-                db.update("insert into quiz_items(quiz_id,prompt,opt_a,opt_b,opt_c,correct) values(?,?,?,?,?,?)",q,a[0],a[1],a[2],a[3],k-1);
-            }
-            db.update("insert into attempts(quiz_id,user_id,score,total) values(?,?,3,3)",q,users[3]);
-        }
-        db.update("insert into questions(author_id,title,body) values(?,?,?)",users[1],"为什么 CSS 没有更新？","修改了样式文件，页面还是显示原来的颜色。");
-        db.update("insert into answers(question_id,author_id,body,accepted) values(?,?,?,true)",last("questions"),users[0],"按 Ctrl + F5 强制刷新，再到网络面板检查 CSS 文件的请求地址。");
-        db.update("insert into questions(author_id,title,body) values(?,?,?)",users[0],"测验成绩保存在哪里？","关闭浏览器后，如何再次查看以前的成绩？");
-    }
 }
