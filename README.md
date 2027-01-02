@@ -4,6 +4,31 @@ Web 课程期末项目 · 命题 5（E）
 
 用户可以发布教程、搜索文章、评论、点赞、收藏、关注作者、发送私信和参与问答。管理员可以审核文章、处理举报、管理分类及备份数据。
 
+## 项目结构
+
+| 路径 | 作用 |
+| --- | --- |
+| `pom.xml` | Maven 依赖与 Java 构建配置 |
+| `src/main/java/com/pena/community/CommunityApplication.java` | Spring Boot 启动入口 |
+| `config/` | 登录权限、请求安全和界面语言 |
+| `controller/` | 接收网页请求，处理注册、文章、问答和个人中心等操作 |
+| `service/` | 用户、媒体、演示数据及本地备份等业务逻辑 |
+| `entity/`、`repository/` | 数据实体和数据库访问接口 |
+| `src/main/resources/templates/` | 服务端渲染的 HTML 页面 |
+| `src/main/resources/static/` | 样式及浏览器脚本 |
+| `src/main/resources/schema.sql`、`community.sql` | 初始化数据库表和关联关系 |
+| `src/main/resources/messages*.properties` | 多语言界面文字 |
+| `src/main/resources/library.txt`、`translations.txt`、`photographs/` | 示例文章、译文及配图 |
+| `src/test/` | 自动化测试 |
+| `Exam/Guide-ZH.md`、`Exam/Defense-ZH.pdf` | 中文操作指南与答辩材料 |
+| `Dockerfile`、`docker-start.sh`、`render.yaml` | 容器构建、启动和云端部署配置 |
+
+表中的 Java 子目录均位于 `src/main/java/com/pena/community/` 下。以阅读文章为例，浏览器请求文章详情，控制器读取文章和评论数据，模板将数据渲染为网页。登录后可发表评论，再刷新页面查看结果。
+
+## 在线演示
+
+容器使用 render 配置，默认显示中文。请注册临时账号，使用独立的测试密码，勿提交隐私信息。可搜索文章、打开详情、收藏并在个人中心查看收藏。在线演示使用独立的 H2 内存数据库，服务重启后恢复示例数据。下方本地演示账号仅适用于本机。
+
 ## 本地运行
 
 需要 JDK 17 或更高版本，以及 Maven 3.6.3 或更高版本。首次构建需要联网下载依赖。在项目根目录运行以下命令。

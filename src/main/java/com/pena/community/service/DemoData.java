@@ -8,8 +8,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
-@Profile("demo")
+@Profile({"demo","render"})
 public class DemoData implements ApplicationRunner {
+    @org.springframework.beans.factory.annotation.Autowired private org.springframework.core.env.Environment environment;
+    private boolean online(){ return environment.matchesProfiles("render"); }
     private final JdbcTemplate db;
     private final BCryptPasswordEncoder encoder;
     public DemoData(JdbcTemplate db, BCryptPasswordEncoder encoder){
@@ -24,7 +26,9 @@ public class DemoData implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         try(var connection=db.getDataSource().getConnection()){
             String expected=java.nio.file.Path.of("data/exam-demo-zh").toAbsolutePath().normalize().toString().replace('\\','/');
-            if(!connection.getMetaData().getURL().replace('\\','/').equalsIgnoreCase("jdbc:h2:file:./data/exam-demo-zh")
+            if(online()){
+                if(!"jdbc:h2:mem:publicdemo".equals(connection.getMetaData().getURL())) throw new IllegalStateException("Public demo database only");
+            } else if(!connection.getMetaData().getURL().replace('\\','/').equalsIgnoreCase("jdbc:h2:file:./data/exam-demo-zh")
                && !("jdbc:h2:file:"+expected).equalsIgnoreCase(connection.getMetaData().getURL().replace('\\','/')))
                 throw new IllegalStateException("Demo database only");
         }
@@ -117,7 +121,7 @@ public class DemoData implements ApplicationRunner {
         for(int i=0;i<names.length;i++){
             String email=(i==0?"admin":i==1?"student":"user"+i)+"@demo.test";
             db.update("insert into users(full_name,email,password,role,created_at) values(?,?,?,?,current_timestamp)",
-                    names[i],email,encoder.encode("WebDemo2027!"),i==0?"ROLE_ADMIN":"ROLE_USER");
+                    names[i],email,encoder.encode(online()?java.util.UUID.randomUUID().toString():"WebDemo2027!"),!online() && i==0?"ROLE_ADMIN":"ROLE_USER");
             users[i]=last("users");
         }
         int i=0;
