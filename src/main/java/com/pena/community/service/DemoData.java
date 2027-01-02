@@ -30,6 +30,7 @@ public class DemoData implements ApplicationRunner {
         }
         if(db.queryForObject("select count(*) from users",Long.class)==0) seed();
         seedLibrary();
+        updateSearchExample();
         if(db.queryForObject("select count(*) from settings where setting_key='photoTranslations2'",Integer.class)>0)return;
         var originals=new java.util.ArrayList<>(notes.lines().toList());
         resource("library.txt").lines().map(line->{ String[] f=line.split("[|]"); return f[2]+"|"+f[1]+"|"+f[3]; }).forEach(originals::add);
@@ -53,6 +54,24 @@ public class DemoData implements ApplicationRunner {
             }
         }
         db.update("insert into settings(setting_key,enabled) values('photoTranslations2',true)");
+    }
+
+    private void updateSearchExample() throws java.io.IOException {
+        // Only migrate the original, unedited demo article. Preserve its ID and feedback.
+        var ids=db.queryForList("""
+            select a.id from knowledge_articles a join users u on u.id=a.author_id
+            where a.title=? and a.content=? and a.tags=? and a.category='Technology'
+            and a.rich is null and u.email like '%@demo.test'
+            """,Long.class,"循环如何减少重复代码？","假设要计算一周的阅读总时长。先把总数设为零，再依次取出七天的数据累加。把天数改为三十时，只需更换输入数据，求和步骤保持不变。","编程");
+        if(ids.size()!=1)return;
+        long id=ids.get(0);
+        var row=resource("library.txt").lines().filter(s->s.startsWith("Technology|网页开发|网站如何实时显示搜索建议？|")).findFirst().orElseThrow().split("[|]");
+        db.update("update knowledge_articles set tags=?,title=?,content=? where id=?",row[1],row[2],row[3],id);
+        var text=resource("translations.txt").lines().filter(s->s.startsWith("Saýt gözleg tekliplerini nädip görkezýär?|")).findFirst().orElseThrow().split("[|]");
+        String[] languages={"tk","en","ru"};
+        for(int k=0;k<3;k++)
+            db.update("merge into article_texts(article_id,lang,title,content,tags) key(article_id,lang) values(?,?,?,?,?)",
+                    id,languages[k],text[2*k],text[2*k+1],text[6+k]);
     }
 
     private String resource(String name) throws java.io.IOException {
